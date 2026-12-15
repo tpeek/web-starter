@@ -31,6 +31,7 @@ test('serve binary assets and directory indexes while confining requests to publ
   await symlink(join(dir, 'outside.js'), join(root, 'outside.js'))
   await writeFile(join(root, 'icon.2 x.png'), Buffer.from([0, 255]))
   await mkdir(join(root, 'about'))
+  await symlink(join(root, 'about'), join(root, 'linked'), 'dir')
   await writeFile(join(root, 'about/index.html'), 'About')
   await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve))
   const get = (path, method = 'GET') =>
@@ -39,6 +40,7 @@ test('serve binary assets and directory indexes while confining requests to publ
   assert.equal(img.headers.get('content-type'), 'image/png')
   assert.deepEqual([...new Uint8Array(await img.arrayBuffer())], [0, 255])
   assert.equal((await get('/outside.js')).status, 404)
+  assert.equal((await get('/linked/')).status, 404)
   assert.equal((await get('/about/', 'POST')).status, 405)
   assert.equal(await (await get('/about/')).text(), 'About')
   assert.match(

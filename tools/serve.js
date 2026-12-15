@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
-import { readFile, realpath } from 'node:fs/promises'
-import { extname, join, sep } from 'node:path'
+import { readFile, readdir } from 'node:fs/promises'
+import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { headers } from './headers.js'
 
@@ -47,9 +47,15 @@ export function makeServer(root = fileURLToPath(new URL('../public/', import.met
         !Object.hasOwn(types, ext)
       )
         throw Error()
-      const base = await realpath(root)
-      const file = await realpath(join(base, ...parts))
-      if (!file.startsWith(base + sep)) throw Error()
+      // Only follow names returned by the filesystem. Reject links at every level.
+      let file = root
+      for (const [i, part] of parts.entries()) {
+        const entries = await readdir(file, { withFileTypes: true })
+        const entry = entries.find((candidate) => candidate.name === part)
+        if (!entry || !(i === parts.length - 1 ? entry.isFile() : entry.isDirectory()))
+          throw Error()
+        file = join(file, entry.name)
+      }
       const data = await readFile(file)
       const type = types[ext]
       res
