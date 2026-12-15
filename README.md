@@ -20,7 +20,7 @@ files with `git archive HEAD` into an empty directory and make an initial Git co
 
 ## Development
 
-Use Node 22.21.1 or newer. Install with `npm ci --ignore-scripts`, then run
+Use Node 22.22.2 (or a version matching the engines field in package.json). Install with `npm ci --ignore-scripts`, then run
 `npx playwright install chromium firefox webkit` once per Playwright version.
 Run `npm run dev` and open [the preview](http://127.0.0.1:48312). Override
 the preview and test ports independently with PORT and TEST_PORT.
